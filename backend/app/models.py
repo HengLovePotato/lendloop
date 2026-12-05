@@ -28,14 +28,14 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.db import Base
 
 
-class ItemCondition(str, enum.Enum):
+class ItemCondition(enum.StrEnum):
     new = "new"
     good = "good"
     fair = "fair"
     worn = "worn"
 
 
-class LoanStatus(str, enum.Enum):
+class LoanStatus(enum.StrEnum):
     requested = "requested"
     approved = "approved"
     declined = "declined"
@@ -116,9 +116,7 @@ class Loan(TimestampMixin, Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     item_id: Mapped[int] = mapped_column(ForeignKey("items.id", ondelete="CASCADE"))
-    borrower_id: Mapped[int] = mapped_column(
-        ForeignKey("users.id", ondelete="CASCADE"), index=True
-    )
+    borrower_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     status: Mapped[LoanStatus] = mapped_column(
         Enum(LoanStatus, name="loan_status"), default=LoanStatus.requested
     )
@@ -150,9 +148,7 @@ class Review(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     loan_id: Mapped[int] = mapped_column(ForeignKey("loans.id", ondelete="CASCADE"))
     reviewer_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
-    reviewee_id: Mapped[int] = mapped_column(
-        ForeignKey("users.id", ondelete="CASCADE"), index=True
-    )
+    reviewee_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     rating: Mapped[int] = mapped_column(SmallInteger)
     comment: Mapped[str] = mapped_column(Text, default="")
     created_at: Mapped[datetime] = mapped_column(
