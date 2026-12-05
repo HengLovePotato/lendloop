@@ -70,18 +70,6 @@ def get_loan(loan_id: int, user: CurrentUser, db: DbSession) -> LoanOut:
     return _serialize(_get_visible_loan(db, loan_id, user), user)
 
 
-@router.post("/{loan_id}/{action}", response_model=LoanOut)
-def act_on_loan(
-    loan_id: int,
-    action: Literal["approve", "decline", "pickup", "return", "cancel"],
-    user: CurrentUser,
-    db: DbSession,
-) -> LoanOut:
-    loan = _get_visible_loan(db, loan_id, user)
-    loan_service.transition(db, loan, action, user)
-    return _serialize(_get_visible_loan(db, loan_id, user), user)
-
-
 @router.post("/{loan_id}/reviews", response_model=ReviewOut, status_code=status.HTTP_201_CREATED)
 def review_loan(loan_id: int, payload: ReviewCreate, user: CurrentUser, db: DbSession) -> Review:
     loan = _get_visible_loan(db, loan_id, user)
@@ -102,3 +90,16 @@ def review_loan(loan_id: int, payload: ReviewCreate, user: CurrentUser, db: DbSe
     return db.get(
         Review, review.id, options=[selectinload(Review.reviewer), selectinload(Review.reviewee)]
     )
+
+
+# Declared after /reviews so that path isn't captured by {action}.
+@router.post("/{loan_id}/{action}", response_model=LoanOut)
+def act_on_loan(
+    loan_id: int,
+    action: Literal["approve", "decline", "pickup", "return", "cancel"],
+    user: CurrentUser,
+    db: DbSession,
+) -> LoanOut:
+    loan = _get_visible_loan(db, loan_id, user)
+    loan_service.transition(db, loan, action, user)
+    return _serialize(_get_visible_loan(db, loan_id, user), user)
