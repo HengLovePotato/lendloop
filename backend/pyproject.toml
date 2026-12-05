@@ -20,3 +20,6 @@ addopts = "-q"
 [tool.coverage.run]
 source = ["app"]
 omit = ["app/seed.py"]
+
+[tool.ruff.lint.per-file-ignores]
+"app/seed.py" = ["E501"]  # demo data rows read better on one line
