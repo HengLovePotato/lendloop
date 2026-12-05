@@ -1,0 +1,15 @@
+%% C4 Level 1 — System context
+flowchart TB
+    person["<b>Neighbour</b><br/>[Person]<br/>Lends and borrows everyday items"]
+    system["<b>LendLoop</b><br/>[Software System]<br/>Item listings, loan requests,<br/>availability, reviews"]
+    browser["<b>Web browser</b><br/>[Desktop or mobile]"]
+
+    person -- "Uses" --> browser
+    browser -- "HTTPS" --> system
+
+    classDef personC fill:#0f766e,stroke:#134e4a,color:#fff
+    classDef sys fill:#14b8a6,stroke:#0f766e,color:#fff
+    classDef ext fill:#e7e5e4,stroke:#78716c,color:#1c1917
+    class person personC
+    class system sys
+    class browser ext

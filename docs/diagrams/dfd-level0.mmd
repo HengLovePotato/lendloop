@@ -1,0 +1,18 @@
+%% Data Flow Diagram — Level 0 (context diagram)
+flowchart LR
+    L["👤 Lender<br/>(neighbour who owns items)"]
+    B["👤 Borrower<br/>(neighbour who needs an item)"]
+    V["👤 Visitor<br/>(not signed in)"]
+    S(("0<br/>LendLoop<br/>System"))
+
+    V -- "search terms, category filter" --> S
+    S -- "item listings, profiles, reviews" --> V
+    L -- "credentials, item details,<br/>approve / decline / pickup / return" --> S
+    S -- "loan requests, dashboard stats,<br/>overdue alerts" --> L
+    B -- "credentials, loan request<br/>(dates, message), reviews" --> S
+    S -- "request status, availability,<br/>loan history" --> B
+
+    classDef ext fill:#fef3c7,stroke:#b45309,color:#1c1917
+    classDef proc fill:#ccfbf1,stroke:#0f766e,color:#134e4a
+    class L,B,V ext
+    class S proc

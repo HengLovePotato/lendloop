@@ -1,0 +1,39 @@
+sequenceDiagram
+    autonumber
+    actor B as Borrower
+    actor L as Lender
+    participant W as Web App
+    participant A as API
+    participant D as PostgreSQL
+
+    B->>W: Pick dates on item page, add message
+    W->>A: POST /api/loans {item_id, start_date, end_date}
+    A->>D: Load item (owner, is_available, max_loan_days)
+    A->>A: Rules: not own item, available, not in past, ≤ max days
+    A->>D: Any approved/active loan overlapping dates?
+    alt rule violated or overlap
+        A-->>W: 400 / 409 {detail}
+        W-->>B: Show reason
+    else ok
+        A->>D: INSERT loan (status=requested)
+        A-->>W: 201 Loan
+        W-->>B: "Request sent!"
+    end
+
+    L->>W: Open Dashboard → "Requests waiting for you"
+    W->>A: GET /api/loans?role=lender&status=requested
+    L->>W: Click Approve
+    W->>A: POST /api/loans/{id}/approve
+    A->>A: Actor is owner? status is requested?
+    A->>D: Re-check overlap (race-safe), UPDATE status=approved
+    A-->>W: 200 Loan (approved)
+
+    Note over B,L: Hand-over in person
+    L->>W: Mark as picked up
+    W->>A: POST /api/loans/{id}/pickup → status=active
+    Note over B,L: Item comes back
+    L->>W: Confirm return
+    W->>A: POST /api/loans/{id}/return → status=returned
+    B->>W: Leave 5★ review
+    W->>A: POST /api/loans/{id}/reviews
+    A->>D: INSERT review (unique per loan+reviewer)

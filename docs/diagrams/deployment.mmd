@@ -1,0 +1,20 @@
+%% Deployment — local / single host via docker compose
+flowchart TB
+    subgraph Host["Docker host"]
+        direction TB
+        web["web container<br/>nginx:1.27-alpine<br/>:80 → host :8080"]
+        api["api container<br/>python:3.13-slim + uvicorn<br/>:8000<br/>entrypoint: alembic upgrade head → seed → serve"]
+        db["db container<br/>postgres:16-alpine<br/>:5432"]
+        vol[("volume: db-data")]
+    end
+    browser["Browser"] -- "http://localhost:8080" --> web
+    web -- "proxy /api" --> api
+    api -- "postgresql+psycopg" --> db
+    db --- vol
+
+    gh["GitHub Actions CI"] -. "lint · migrate · test · build images" .-> Host
+
+    classDef c fill:#ccfbf1,stroke:#0f766e,color:#134e4a
+    classDef s fill:#e0e7ff,stroke:#4338ca,color:#1e1b4b
+    class web,api,db c
+    class vol s

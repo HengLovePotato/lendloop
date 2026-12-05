@@ -1,0 +1,24 @@
+%% C4 Level 2 — Containers
+flowchart LR
+    user["<b>Neighbour</b><br/>[Person]"]
+
+    subgraph LendLoop["LendLoop (docker compose)"]
+        direction LR
+        spa["<b>Web App</b><br/>[React 19, TypeScript, Vite,<br/>TanStack Query, Tailwind]<br/>UI in the browser"]
+        nginx["<b>Web server</b><br/>[nginx]<br/>Serves static bundle,<br/>proxies /api"]
+        api["<b>API</b><br/>[Python, FastAPI, SQLAlchemy 2]<br/>REST + JWT auth,<br/>loan state machine"]
+        db[("<b>Database</b><br/>[PostgreSQL 16]<br/>users, items, loans,<br/>reviews")]
+    end
+
+    user -- "Uses (HTTPS)" --> spa
+    spa -- "Loaded from" --> nginx
+    spa -- "JSON / REST<br/>Bearer JWT" --> nginx
+    nginx -- "/api/* (HTTP)" --> api
+    api -- "SQL (psycopg 3)<br/>Alembic migrations" --> db
+
+    classDef personC fill:#0f766e,stroke:#134e4a,color:#fff
+    classDef cont fill:#ccfbf1,stroke:#0f766e,color:#134e4a
+    classDef store fill:#e0e7ff,stroke:#4338ca,color:#1e1b4b
+    class user personC
+    class spa,nginx,api cont
+    class db store

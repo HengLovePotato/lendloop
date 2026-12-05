@@ -1,0 +1,53 @@
+%% Data Flow Diagram — Level 1
+flowchart TB
+    U["👤 Neighbour (lender / borrower)"]
+
+    subgraph Processes[" "]
+        direction LR
+        P1(("1.0<br/>Authenticate"))
+        P2(("2.0<br/>Manage<br/>items"))
+        P3(("3.0<br/>Search &<br/>profiles"))
+        P4(("4.0<br/>Loan<br/>lifecycle"))
+        P5(("5.0<br/>Record<br/>reviews"))
+        P6(("6.0<br/>Dashboard<br/>stats"))
+    end
+
+    subgraph Stores[" "]
+        direction LR
+        D1[("D1 Users")]
+        D2[("D2 Categories")]
+        D3[("D3 Items")]
+        D4[("D4 Loans")]
+        D5[("D5 Reviews")]
+    end
+
+    U -- "credentials" --> P1
+    P1 -- "JWT" --> U
+    U -- "item details" --> P2
+    U -- "query, filters" --> P3
+    P3 -- "results, profiles" --> U
+    U -- "request / approve / pickup /<br/>return / cancel" --> P4
+    P4 -- "loan status" --> U
+    U -- "rating, comment" --> P5
+    P6 -- "stats" --> U
+
+    P1 <-- "user, hash" --> D1
+    D2 -- "valid categories" --> P2
+    P2 -- "item" --> D3
+    D4 -- "open loans" --> P2
+    D3 -- "items" --> P3
+    D5 -- "ratings" --> P3
+    D3 -- "owner, max days" --> P4
+    P4 <-- "overlap check, status" --> D4
+    D4 -- "returned loan" --> P5
+    P5 -- "review" --> D5
+    D4 -- "counts" --> P6
+
+    classDef ext fill:#fef3c7,stroke:#b45309,color:#1c1917
+    classDef proc fill:#ccfbf1,stroke:#0f766e,color:#134e4a
+    classDef store fill:#e0e7ff,stroke:#4338ca,color:#1e1b4b
+    classDef group fill:none,stroke:none
+    class U ext
+    class P1,P2,P3,P4,P5,P6 proc
+    class D1,D2,D3,D4,D5 store
+    class Processes,Stores group

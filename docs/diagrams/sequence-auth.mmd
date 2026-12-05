@@ -1,0 +1,25 @@
+sequenceDiagram
+    autonumber
+    actor U as Neighbour
+    participant W as Web App (React)
+    participant A as API (FastAPI)
+    participant D as PostgreSQL
+
+    U->>W: Fill sign-up form
+    W->>A: POST /api/auth/register {email, password, name}
+    A->>A: Validate (Pydantic)
+    A->>D: SELECT user WHERE lower(email)=?
+    alt email already used
+        A-->>W: 409 Conflict
+        W-->>U: "An account with this email already exists"
+    else new email
+        A->>A: bcrypt hash password
+        A->>D: INSERT INTO users
+        A-->>W: 201 {access_token}
+        W->>W: Store token (localStorage)
+        W->>A: GET /api/auth/me (Bearer token)
+        A->>A: Verify JWT signature + expiry
+        A->>D: SELECT user by id
+        A-->>W: 200 {id, email, full_name, ...}
+        W-->>U: Redirect to Dashboard
+    end

@@ -1,0 +1,20 @@
+stateDiagram-v2
+    [*] --> requested: borrower requests dates
+    requested --> approved: owner approves<br/>(no overlap)
+    requested --> declined: owner declines
+    requested --> cancelled: borrower cancels
+    approved --> active: owner marks picked up
+    approved --> cancelled: either party cancels
+    active --> returned: owner confirms return
+    returned --> [*]
+    declined --> [*]
+    cancelled --> [*]
+
+    note right of active
+        Overdue when today > end_date
+        (computed, not stored)
+    end note
+    note right of returned
+        Each party may leave
+        one review (1–5★)
+    end note

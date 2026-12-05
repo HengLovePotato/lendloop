@@ -1,0 +1,60 @@
+erDiagram
+    USERS ||--o{ ITEMS : "owns"
+    CATEGORIES ||--o{ ITEMS : "classifies"
+    ITEMS ||--o{ LOANS : "is lent in"
+    USERS ||--o{ LOANS : "borrows"
+    LOANS ||--o{ REVIEWS : "receives (max 2)"
+    USERS ||--o{ REVIEWS : "writes"
+    USERS ||--o{ REVIEWS : "is reviewed in"
+
+    USERS {
+        int id PK
+        varchar email UK "unique, indexed"
+        varchar full_name
+        varchar password_hash "bcrypt"
+        varchar neighbourhood
+        text bio
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    CATEGORIES {
+        int id PK
+        varchar name UK
+        varchar slug UK "indexed"
+        varchar icon
+    }
+    ITEMS {
+        int id PK
+        int owner_id FK "-> users.id, cascade"
+        int category_id FK "-> categories.id, restrict"
+        varchar title
+        text description
+        enum condition "new|good|fair|worn"
+        bool is_available
+        int max_loan_days "CHECK 1..60"
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    LOANS {
+        int id PK
+        int item_id FK "-> items.id, cascade"
+        int borrower_id FK "-> users.id, cascade"
+        enum status "requested|approved|declined|cancelled|active|returned"
+        date start_date
+        date end_date "CHECK end >= start"
+        text message
+        timestamptz decided_at
+        timestamptz picked_up_at
+        timestamptz returned_at
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    REVIEWS {
+        int id PK
+        int loan_id FK "-> loans.id"
+        int reviewer_id FK "-> users.id"
+        int reviewee_id FK "-> users.id, indexed"
+        smallint rating "CHECK 1..5"
+        text comment
+        timestamptz created_at
+    }
