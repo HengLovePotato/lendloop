@@ -30,9 +30,9 @@ export function StarRating({ value, onChange, size = 'sm' }: Props) {
             value={n}
             checked={value === n}
             onChange={() => onChange(n)}
+            aria-label={`${n} star${n > 1 ? 's' : ''}`}
             className="peer sr-only"
           />
-          <span className="sr-only">{`${n} star${n > 1 ? 's' : ''}`}</span>
           <span
             aria-hidden
             className={`${cls} rounded transition peer-focus-visible:outline-2 peer-focus-visible:outline-brand-600 ${
